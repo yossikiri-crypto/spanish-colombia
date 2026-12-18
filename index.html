@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ספרדית קולומביאנית בקלות - 5 משחקים וכלים למתחילים</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Heebo & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Heebo', 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .spanish-text {
+            font-family: 'Inter', sans-serif;
+            direction: ltr;
+            unicode-bidi: isolate;
+        }
+        /* Hide scrollbar for mobile tab bar */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Smooth blur for self-test mode */
+        .blurred-translation {
+            filter: blur(7px);
+            user-select: none;
+            transition: filter 0.25s ease;
+            cursor: pointer;
+        }
+        .blurred-translation:hover,
+        .blurred-translation.revealed {
+            filter: blur(0);
+        }
+        /* Speaking pulse animation */
+        @keyframes speaking-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+            50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+        }
+        .is-speaking {
+            border-color: #10b981 !important;
+            background-color: #ecfdf5 !important;
+            animation: speaking-pulse 1.4s infinite;
+        }
+        /* Card enter animation */
+        @keyframes cardSlideIn {
+            0% { opacity: 0; transform: translateY(12px) scale(0.985); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .anim-enter {
+            animation: cardSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        /* Memory Card 3D Flip */
+        .memory-card-inner {
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-style: preserve-3d;
+        }
+        .memory-card.flipped .memory-card-inner,
+        .memory-card.matched .memory-card-inner {
+            transform: rotateY(180deg);
+        }
+        .memory-face {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .memory-back {
+            transform: rotateY(180deg);
+        }
+        .memory-card.matched .memory-back {
+            border-color: #10b981 !important;
+            background-color: #ecfdf5 !important;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Colombian Flag Top Accent Strip -->
+    <div class="h-2 w-full flex sticky top-0 z-40">
+        <div class="bg-[#FCD116] w-1/2"></div>
+        <div class="bg-[#003893] w-1/4"></div>
+        <div class="bg-[#CE1126] w-1/4"></div>
+    </div>
+
+    <!-- Header & 5-Tab Navigation -->
+    <header class="bg-white border-b border-slate-200 sticky top-2 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-3 sm:px-4 pt-3 pb-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+                        <span>🇨🇴</span> ספרדית קולומביאנית למתחילים
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-500">
+                        לומדים לדבר ולהבין משמיעה ותעתיק בעברית – בלי צורך לדעת לקרוא ספרדית
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 self-start sm:self-center">
+                    <div id="voiceBadge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 text-xs font-semibold">
+                        <span>🎙️</span>
+                        <span id="activeVoiceLabel">טוען קול...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5 Main Navigation Tabs -->
+            <nav class="mt-3 flex gap-1.5 overflow-x-auto no-scrollbar pb-1" aria-label="ניווט ראשי">
+                <button onclick="switchTab('vocab')" id="nav-vocab"
+                    class="nav-tab whitespace-nowrap px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow-sm flex items-center gap-1.5 shrink-0">
+                    <span>📚</span><span>אוצר מילים ושמע</span>
+                </button>
+                <button onclick="switchTab('quiz')" id="nav-quiz"
+                    class="nav-tab whitespace-nowrap px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5 shrink-0">
+                    <span>🎮</span><span>חידון כרטיסיות</span>
+                </button>
+                <button onclick="switchTab('builder')" id="nav-builder"
+                    class="nav-tab whitespace-nowrap px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5 shrink-0">
+                    <span>🧩</span><span>בניית משפטים</span>
+                </button>
+                <button onclick="switchTab('listening')" id="nav-listening"
+                    class="nav-tab whitespace-nowrap px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5 shrink-0">
+                    <span>🎧</span><span>חידון שמיעה</span>
+                </button>
+                <button onclick="switchTab('memory')" id="nav-memory"
+                    class="nav-tab whitespace-nowrap px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5 shrink-0">
+                    <span>🃏</span><span>משחק זיכרון</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- No Speech API Warning -->
+    <div id="speechWarning" class="hidden max-w-5xl mx-auto px-4 mt-3 w-full">
+        <div class="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-2.5 rounded-xl text-sm flex items-center gap-2">
+            <span>⚠️</span>
+            <span>הדפדפן שלך אינו תומך בהשמעת קול אוטומטית. מומלץ לפתוח ב-Chrome או Safari.</span>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-5xl mx-auto px-3 sm:px-4 py-5 w-full">
+
+        <!-- ============================================== -->
+        <!-- TAB 1: 📚 אוצר מילים ושמע (Vocabulary & Audio) -->
+        <!-- ============================================== -->
+        <section id="tab-vocab" class="tab-panel space-y-4">
+            <!-- Controls Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm space-y-3">
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <!-- Search -->
+                    <div class="relative flex-1">
+                        <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">🔍</span>
+                        <input type="text" id="vocabSearch" placeholder="חפש בעברית, בתעתיק (איך אומרים) או בספרדית..."
+                            class="w-full pr-10 pl-9 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition">
+                        <button id="clearSearchBtn" onclick="clearVocabSearch()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 font-bold">✕</button>
+                    </div>
+                    <!-- Hide Translation Toggle -->
+                    <button id="toggleHideBtn" onclick="toggleHideTranslations()"
+                        class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border transition bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 active:scale-95 shrink-0">
+                        <span id="eyeIcon">👁️</span>
+                        <span id="toggleHideText">הסתר תרגום (בחינה עצמית)</span>
+                    </button>
+                </div>
+
+                <!-- Category Filter Pills -->
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5" id="vocabCatFilters">
+                    <button data-cat="all" class="cat-pill whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-sm transition">
+                        הכל (<span id="cnt-all">0</span>)
+                    </button>
+                    <button data-cat="questions" class="cat-pill whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        ❓ מילות שאלה (<span id="cnt-questions">0</span>)
+                    </button>
+                    <button data-cat="connectors" class="cat-pill whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        🔗 מילות קישור (<span id="cnt-connectors">0</span>)
+                    </button>
+                    <button data-cat="daily" class="cat-pill whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        🗣️ שיחה יומיומית (<span id="cnt-daily">0</span>)
+                    </button>
+                    <button data-cat="dating" class="cat-pill whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        💬 היכרות ודייטים (<span id="cnt-dating">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs sm:text-sm text-slate-500 px-1">
+                <span id="vocabResultsCount">מציג 0 מילים</span>
+                <span class="hidden sm:inline">🔊 מהירות רגילה &nbsp;|&nbsp; 🐢 מהירות איטית (0.7x)</span>
+            </div>
+
+            <!-- Vocab Grid -->
+            <div id="vocabGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+            <!-- Empty State -->
+            <div id="vocabEmpty" class="hidden text-center py-14 bg-white rounded-2xl border border-slate-200">
+                <div class="text-4xl mb-2">🤷‍♂️</div>
+                <p class="font-bold text-slate-700">לא נמצאו תוצאות לחיפוש שלך</p>
+                <p class="text-xs text-slate-400 mt-1">נסה מילה אחרת או בחר בקטגוריית "הכל".</p>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 2: 🎮 חידון כרטיסיות (Flashcard Quiz)      -->
+        <!-- ============================================== -->
+        <section id="tab-quiz" class="tab-panel hidden max-w-2xl mx-auto">
+            <!-- Setup -->
+            <div id="quizSetup" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center">
+                <div class="text-5xl mb-2">🎮</div>
+                <h2 class="text-2xl font-extrabold text-slate-900">חידון כרטיסיות (רמת קושי עולה)</h2>
+                <p class="text-slate-500 text-sm mt-1.5">
+                    מוצג התעתיק בעברית (איך אומרים) + ספרדית + שמע, ואתה בוחר את הפירוש הנכון מתוך 4 אפשרויות.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-6 text-right">
+                    <button onclick="selectQuizMode('progressive')" data-mode="progressive"
+                        class="quiz-mode-btn sm:col-span-2 p-4 rounded-2xl border-2 border-blue-600 bg-blue-50 text-blue-900 font-bold flex items-center justify-between transition">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🚀</span>
+                            <div>
+                                <div class="text-sm sm:text-base">מסלול מלא מהקל לקשה</div>
+                                <div class="text-xs font-normal text-blue-700">שאלה ← קישור ← יומיום ← היכרות ודייטים</div>
+                            </div>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 rounded-lg bg-blue-600 text-white">מומלץ</span>
+                    </button>
+                    <button onclick="selectQuizMode('questions')" data-mode="questions"
+                        class="quiz-mode-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-purple-300 font-bold flex items-center gap-2.5 text-sm transition">
+                        <span>❓</span> מילות שאלה
+                    </button>
+                    <button onclick="selectQuizMode('connectors')" data-mode="connectors"
+                        class="quiz-mode-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-300 font-bold flex items-center gap-2.5 text-sm transition">
+                        <span>🔗</span> מילות קישור
+                    </button>
+                    <button onclick="selectQuizMode('daily')" data-mode="daily"
+                        class="quiz-mode-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-300 font-bold flex items-center gap-2.5 text-sm transition">
+                        <span>🗣️</span> שיחה יומיומית
+                    </button>
+                    <button onclick="selectQuizMode('dating')" data-mode="dating"
+                        class="quiz-mode-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-rose-300 font-bold flex items-center gap-2.5 text-sm transition">
+                        <span>💬</span> היכרות ודייטים
+                    </button>
+                </div>
+
+                <label class="mt-5 inline-flex items-center gap-2.5 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 cursor-pointer">
+                    <input type="checkbox" id="quizAutoPlayCheck" checked class="w-4 h-4 accent-blue-600 rounded">
+                    <span>🔊 השמע אוטומטית כל כרטיסייה חדשה</span>
+                </label>
+
+                <button onclick="startQuiz()"
+                    class="mt-5 w-full py-3.5 rounded-2xl bg-gradient-to-l from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-lg shadow-md transition active:scale-[0.98]">
+                    התחל חידון 🚀
+                </button>
+            </div>
+
+            <!-- Active Quiz -->
+            <div id="quizPlay" class="hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-sm text-sm font-bold">
+                    <div class="flex items-center gap-2.5">
+                        <button onclick="exitQuiz()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600">↩ חזרה</button>
+                        <span id="quizProgressText" class="text-slate-700">1/10</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">⭐ <span id="quizScore">0</span></span>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">🔥 <span id="quizStreak">0</span></span>
+                    </div>
+                </div>
+
+                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="quizProgressBar" class="h-full bg-gradient-to-l from-emerald-500 to-blue-600 transition-all duration-300" style="width:0%"></div>
+                </div>
+
+                <div class="flex items-center justify-between px-1">
+                    <span id="quizLevelBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-purple-100 text-purple-700">רמה</span>
+                    <button id="quizAutoPlayBtn" onclick="toggleQuizAutoPlay()" class="text-xs font-bold px-3 py-1 rounded-full border border-emerald-300 bg-emerald-50 text-emerald-700">
+                        🔊 השמעה אוטומטית: פעיל
+                    </button>
+                </div>
+
+                <div id="quizCard" class="bg-white rounded-3xl border-2 border-slate-200 shadow-md p-6 text-center anim-enter">
+                    <div class="text-xs font-semibold text-slate-400">איך אומרים את המילה / המשפט:</div>
+                    <div id="quizTranslit" class="text-3xl sm:text-4xl font-extrabold text-blue-700 mt-2 mb-1">קֶה</div>
+                    <div id="quizSpanish" class="spanish-text text-base sm:text-lg font-medium text-slate-400 mb-4">¿Qué?</div>
+
+                    <div class="flex items-center justify-center gap-2.5">
+                        <button onclick="speakCurrentQuiz(1.0)" class="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 active:scale-95 font-bold text-sm transition">
+                            <span>🔊</span><span>רגיל</span>
+                        </button>
+                        <button onclick="speakCurrentQuiz(0.7)" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 active:scale-95 font-bold text-sm transition">
+                            <span>🐢</span><span>לאט</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quizOptions" class="grid grid-cols-1 gap-2.5"></div>
+                <div id="quizFeedback" class="hidden rounded-2xl p-3.5 text-center font-bold text-sm sm:text-base"></div>
+            </div>
+
+            <!-- Summary -->
+            <div id="quizSummary" class="hidden bg-white rounded-3xl border border-slate-200 shadow-md p-6 sm:p-8 text-center anim-enter">
+                <div id="quizSumEmoji" class="text-6xl mb-2">🏆</div>
+                <h2 id="quizSumTitle" class="text-2xl font-extrabold text-slate-900">כל הכבוד!</h2>
+                <p id="quizSumSub" class="text-sm text-slate-500 mt-1">סיימת את החידון בהצלחה</p>
+                <div class="grid grid-cols-3 gap-2.5 my-6">
+                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                        <div class="text-2xl font-extrabold text-blue-600" id="quizSumScore">0/0</div>
+                        <div class="text-xs text-slate-500 font-semibold mt-0.5">ניקוד</div>
+                    </div>
+                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                        <div class="text-2xl font-extrabold text-emerald-600" id="quizSumAcc">0%</div>
+                        <div class="text-xs text-slate-500 font-semibold mt-0.5">דיוק</div>
+                    </div>
+                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                        <div class="text-2xl font-extrabold text-amber-600" id="quizSumStreak">0</div>
+                        <div class="text-xs text-slate-500 font-semibold mt-0.5">רצף שיא</div>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button id="quizMistakesBtn" onclick="startQuizMistakes()" class="hidden flex-1 py-3 px-4 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold transition">
+                        🔁 תרגל רק טעויות (<span id="quizMistakesCnt">0</span>)
+                    </button>
+                    <button onclick="startQuiz()" class="flex-1 py-3 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition">
+                        🚀 שחק שוב
+                    </button>
+                    <button onclick="exitQuiz()" class="flex-1 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
+                        📋 תפריט
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 3: 🧩 בניית משפטים (Sentence Builder)       -->
+        <!-- ============================================== -->
+        <section id="tab-builder" class="tab-panel hidden max-w-2xl mx-auto space-y-4">
+            <!-- Top Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-sm text-sm font-bold">
+                <span id="builderProgress" class="text-slate-700">משפט 1 מתוך 12</span>
+                <div class="flex items-center gap-2">
+                    <button onclick="playBuilderFullSentence(1.0)" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold flex items-center gap-1 transition">
+                        <span>🔊</span><span>שמע משפט שלם</span>
+                    </button>
+                    <button onclick="playBuilderFullSentence(0.7)" class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 text-xs font-bold transition">
+                        🐢
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Builder Card -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5 anim-enter">
+                <div class="text-center">
+                    <span id="builderCatBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-700">משפט יומיומי</span>
+                    <p class="text-xs font-semibold text-slate-400 mt-3">הרכב את המשפט הבא בעזרת האריחים למטה:</p>
+                    <h2 id="builderTargetHe" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">אפשר בבקשה קפה?</h2>
+                </div>
+
+                <!-- Answer Zone (LTR order for Spanish sentence construction) -->
+                <div>
+                    <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5 px-1">
+                        <span>המשפט שלך (סדר ספרדי: משמאל לימין ←):</span>
+                        <button onclick="resetCurrentBuilder()" class="text-rose-500 hover:underline font-semibold">נקה הכל</button>
+                    </div>
+                    <div id="builderAnswerZone" dir="ltr"
+                        class="min-h-[84px] p-3 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 flex flex-wrap gap-2 items-center justify-start transition-colors">
+                        <span class="text-slate-400 text-sm mx-auto" id="builderPlaceholder">לחץ על האריחים למטה כדי לבנות את המשפט</span>
+                    </div>
+                </div>
+
+                <!-- Scrambled Tiles Pool -->
+                <div>
+                    <div class="text-xs text-slate-400 mb-1.5 px-1">אריחי מילים (כל לחיצה משמיעה את המילה!):</div>
+                    <div id="builderPool" dir="ltr" class="flex flex-wrap gap-2 justify-center p-2"></div>
+                </div>
+
+                <!-- Feedback -->
+                <div id="builderFeedback" class="hidden rounded-2xl p-3.5 text-center font-bold text-sm sm:text-base"></div>
+
+                <!-- Actions -->
+                <div class="flex flex-wrap gap-2.5 pt-2 border-t border-slate-100">
+                    <button onclick="giveBuilderHint()" id="builderHintBtn"
+                        class="px-4 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-sm transition active:scale-95">
+                        💡 רמז
+                    </button>
+                    <button onclick="checkBuilderAnswer()" id="builderCheckBtn"
+                        class="flex-1 py-3 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm sm:text-base shadow-sm transition active:scale-95">
+                        ✅ בדוק משפט
+                    </button>
+                    <button onclick="nextBuilderSentence()" id="builderNextBtn"
+                        class="hidden flex-1 py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-sm transition active:scale-95">
+                        ⬅ למשפט הבא
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 4: 🎧 חידון שמיעה (Blind Listening Quiz)    -->
+        <!-- ============================================== -->
+        <section id="tab-listening" class="tab-panel hidden max-w-2xl mx-auto">
+            <!-- Setup -->
+            <div id="listenSetup" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center">
+                <div class="text-5xl mb-2">🎧</div>
+                <h2 class="text-2xl font-extrabold text-slate-900">חידון שמיעה ("עיוור")</h2>
+                <p class="text-slate-500 text-sm mt-1.5 max-w-md mx-auto">
+                    כמו ברחוב במדיין: שומעים <strong>רק את הקול</strong> בלי לראות את הטקסט בספרדית או את התעתיק, ובוחרים את המשמעות הנכונה בעברית. אחרי שתענה – הכל ייחשף!
+                </p>
+
+                <div class="flex flex-wrap justify-center gap-2 mt-6">
+                    <button onclick="startListening('all')" class="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm transition active:scale-95">
+                        🎯 הכל מעורבב
+                    </button>
+                    <button onclick="startListening('daily')" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition active:scale-95">
+                        🗣️ שיחה יומיומית
+                    </button>
+                    <button onclick="startListening('dating')" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition active:scale-95">
+                        💬 היכרות ודייטים
+                    </button>
+                    <button onclick="startListening('questions')" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition active:scale-95">
+                        ❓ מילות שאלה
+                    </button>
+                </div>
+            </div>
+
+            <!-- Play -->
+            <div id="listenPlay" class="hidden space-y-4">
+                <div class="flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-sm text-sm font-bold">
+                    <div class="flex items-center gap-2">
+                        <button onclick="exitListening()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600">↩ חזרה</button>
+                        <span id="listenProgress" class="text-slate-700">1/10</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">⭐ <span id="listenScore">0</span></span>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">🔥 <span id="listenStreak">0</span></span>
+                    </div>
+                </div>
+
+                <!-- Audio-Only Card -->
+                <div class="bg-white rounded-3xl border-2 border-indigo-100 shadow-md p-6 sm:p-8 text-center anim-enter">
+                    <div class="text-xs font-bold text-indigo-500 mb-3">הקשב למשפט ובחר את הפירוש הנכון:</div>
+                    <div class="flex items-center justify-center gap-3 my-4">
+                        <button onclick="playCurrentListening(1.0)"
+                            class="w-24 h-24 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-lg shadow-emerald-200 flex flex-col items-center justify-center gap-1 transition active:scale-95">
+                            <span class="text-3xl">🔊</span>
+                            <span class="text-xs font-bold">רגיל</span>
+                        </button>
+                        <button onclick="playCurrentListening(0.68)"
+                            class="w-20 h-20 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white shadow-lg shadow-amber-200 flex flex-col items-center justify-center gap-1 transition active:scale-95">
+                            <span class="text-2xl">🐢</span>
+                            <span class="text-xs font-bold">לאט</span>
+                        </button>
+                    </div>
+
+                    <!-- Reveal Box (Hidden until answered) -->
+                    <div id="listenReveal" class="hidden mt-5 pt-4 border-t border-slate-100 space-y-1">
+                        <div class="text-xs font-semibold text-slate-400">מה שנאמר:</div>
+                        <div id="listenRevealTrans" class="text-2xl font-extrabold text-blue-700"></div>
+                        <div id="listenRevealEs" class="spanish-text text-base font-medium text-slate-500"></div>
+                    </div>
+                </div>
+
+                <div id="listenOptions" class="grid grid-cols-1 gap-2.5"></div>
+                <div id="listenFeedback" class="hidden rounded-2xl p-3.5 text-center font-bold text-sm sm:text-base"></div>
+                <button id="listenNextBtn" onclick="nextListeningQuestion()" class="hidden w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-base shadow-sm transition">
+                    ⬅ לשאלה הבאה
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 5: 🃏 משחק זיכרון (Memory Matching Game)    -->
+        <!-- ============================================== -->
+        <section id="tab-memory" class="tab-panel hidden max-w-3xl mx-auto space-y-4">
+            <!-- Top Stats -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 text-sm font-bold">
+                    <span class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-100">
+                        🔄 מהלכים: <span id="memMoves">0</span>
+                    </span>
+                    <span class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-100">
+                        ⏱️ זמן: <span id="memTimer">00:00</span>
+                    </span>
+                    <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100">
+                        ✅ זוגות: <span id="memPairs">0</span>/6
+                    </span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="memCatSelect" onchange="initMemoryGame()"
+                        class="text-xs sm:text-sm font-bold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none">
+                        <option value="mixed">מעורב (הכל)</option>
+                        <option value="questions">מילות שאלה</option>
+                        <option value="connectors">מילות קישור</option>
+                        <option value="daily">שיחה יומיומית</option>
+                        <option value="dating">היכרות ודייטים</option>
+                    </select>
+                    <button onclick="initMemoryGame()"
+                        class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition active:scale-95">
+                        🔄 משחק חדש
+                    </button>
+                </div>
+            </div>
+
+            <p class="text-center text-xs sm:text-sm text-slate-500">
+                התאם בין כל <strong>כרטיס הגייה ושמע</strong> (🔊 תעתיק בעברית) לבין <strong>הפירוש שלו בעברית</strong>!
+            </p>
+
+            <!-- Memory Grid (12 cards = 6 pairs) -->
+            <div id="memoryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+
+            <!-- Win Banner -->
+            <div id="memWinBanner" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-3xl p-6 text-center anim-enter">
+                <div class="text-5xl mb-2">🎉</div>
+                <h3 class="text-2xl font-extrabold text-emerald-900">כל הכבוד! מצאת את כל הזוגות!</h3>
+                <p id="memWinStats" class="text-emerald-700 font-semibold mt-1"></p>
+                <button onclick="initMemoryGame()" class="mt-4 px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-sm transition active:scale-95">
+                    🚀 שחק שוב עם מילים חדשות
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8 text-center text-xs text-slate-400">
+        נבנה עבור תרגול ספרדית קולומביאנית למתחילים • כל הכפתורים משמיעים הגייה בספרדית באמצעות הדפדפן שלך
+    </footer>
+
+    <script>
+        // ============================================================
+        // COMPLETE VOCABULARY DATABASE
+        // ============================================================
+        const vocabData = [
+            // 1. מילות שאלה (Questions)
+            { id: 1, cat: 'questions', level: 1, catName: 'מילות שאלה', es: '¿Qué?', trans: 'קֶה', he: 'מה?' },
+            { id: 2, cat: 'questions', level: 1, catName: 'מילות שאלה', es: '¿Quién?', trans: 'קְיֶין', he: 'מי?' },
+            { id: 3, cat: 'questions', level: 1, catName: 'מילות שאלה', es: '¿Dónde?', trans: 'דוֹנְדֶה', he: 'איפה?' },
+            { id: 4, cat: 'questions', level: 1, catName: 'מילות שאלה', es: '¿Cuándo?', trans: 'קְוּאַנְדוֹ', he: 'מתי?' },
+            { id: 5, cat: 'questions', level: 1, catName: 'מילות שאלה', es: '¿Cómo?', trans: 'קוֹמוֹ', he: 'איך?' },
+            { id: 6, cat: 'questions', level: 1, catName: 'מילות שאלה', es: '¿Por qué?', trans: 'פּוֹר קֶה', he: 'למה? (מדוע)' },
+            { id: 7, cat: 'questions', level: 1, catName: 'מילות שאלה', es: '¿Cuál?', trans: 'קְוּאַל', he: 'איזה? / מהו?' },
+            { id: 8, cat: 'questions', level: 1, catName: 'מילות שאלה', es: '¿Cuánto?', trans: 'קְוּאַנְטוֹ', he: 'כמה?' },
+            { id: 9, cat: 'questions', level: 1, catName: 'מילות שאלה', es: '¿Para qué?', trans: 'פַּארָה קֶה', he: 'בשביל מה?' },
+            { id: 10, cat: 'questions', level: 1, catName: 'מילות שאלה', es: '¿De dónde?', trans: 'דֶה דוֹנְדֶה', he: 'מאיפה?' },
+            { id: 11, cat: 'questions', level: 1, catName: 'מילות שאלה', es: '¿A dónde?', trans: 'אַ דוֹנְדֶה', he: 'לאן?' },
+            { id: 12, cat: 'questions', level: 1, catName: 'מילות שאלה', es: '¿Con quién?', trans: 'קוֹן קְיֶין', he: 'עם מי?' },
+            { id: 13, cat: 'questions', level: 1, catName: 'מילות שאלה', es: '¿A qué hora?', trans: 'אַ קֶה אוֹרָה', he: 'באיזו שעה?' },
+
+            // 2. מילות קישור (Connectors)
+            { id: 14, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'Y', speakText: 'i', trans: 'אִי', he: 'ו... (חיבור)' },
+            { id: 15, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'O', trans: 'אוֹ', he: 'או' },
+            { id: 16, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'Pero', trans: 'פֶּרוֹ', he: 'אבל' },
+            { id: 17, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'Porque', trans: 'פּוֹרְקֶה', he: 'כי / מפני ש...' },
+            { id: 18, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'Entonces', trans: 'אֶנְטוֹנְסֶס', he: 'אז / לכן' },
+            { id: 19, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'También', trans: 'טַאמְבְּיֶין', he: 'גם' },
+            { id: 20, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'Tampoco', trans: 'טַאמְפּוֹקוֹ', he: 'גם לא' },
+            { id: 21, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'Si', trans: 'סִי', he: 'אם (תנאי)' },
+            { id: 22, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'Aunque', trans: 'אַוּנְקֶה', he: 'למרות ש...' },
+            { id: 23, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'Mientras', trans: 'מְיֶינְטְרַאס', he: 'בזמן ש...' },
+            { id: 24, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'Antes de', trans: 'אַנְטֶס דֶה', he: 'לפני' },
+            { id: 25, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'Después de', trans: 'דֶסְפּוּאֶס דֶה', he: 'אחרי' },
+            { id: 26, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'O sea', trans: 'אוֹ סֶאָה', he: 'כלומר / זאת אומרת', note: 'נפוץ מאוד' },
+            { id: 27, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'Sin embargo', trans: 'סִין אֶמְבַּארְגוֹ', he: 'עם זאת / למרות זאת' },
+            { id: 28, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'Además', trans: 'אַדֶמַאס', he: 'בנוסף לכך' },
+            { id: 29, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'Con', trans: 'קוֹן', he: 'עם' },
+            { id: 30, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'Sin', trans: 'סִין', he: 'בלי' },
+            { id: 31, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'Para', trans: 'פַּארָה', he: 'בשביל / עבור' },
+            { id: 32, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'Por', trans: 'פּוֹר', he: 'בגלל / דרך' },
+            { id: 33, cat: 'connectors', level: 2, catName: 'מילות קישור', es: 'Tal vez', trans: 'טַאל בֶּס', he: 'אולי' },
+
+            // 3. שיחה יומיומית (Daily Colombian Phrases)
+            { id: 34, cat: 'daily', level: 3, catName: 'שיחה יומיומית', es: '¿Qué más, pues?', trans: 'קֶה מַאס, פּוּאֶס?', he: 'מה קורה? / מה המצב?', note: 'ברכה קולומביאנית' },
+            { id: 35, cat: 'daily', level: 3, catName: 'שיחה יומיומית', es: 'Todo bien, gracias a Dios.', trans: 'טוֹדוֹ בְּיֶין, גְרַאסְיַאס אַ דְיוֹס.', he: 'הכל טוב, תודה לאל.', note: 'נפוץ מאוד בקולומביה' },
+            { id: 36, cat: 'daily', level: 3, catName: 'שיחה יומיומית', es: '¿Cómo vas?', trans: 'קוֹמוֹ בָּאס?', he: 'איך הולך לך?' },
+            { id: 37, cat: 'daily', level: 3, catName: 'שיחה יומיומית', es: '¡Qué chévere!', trans: 'קֶה צֶ\'בֶרֶה!', he: 'איזה מגניב! / איזה כיף!' },
+            { id: 38, cat: 'daily', level: 3, catName: 'שיחה יומיומית', es: 'Me parece genial.', trans: 'מֶה פַּארֶסֶה חֶנְיַאל.', he: 'נראה לי מעולה.' },
+            { id: 39, cat: 'daily', level: 3, catName: 'שיחה יומיומית', es: 'Me regala un café, por favor.', trans: 'מֶה רֶגַאלָה אוּן קַפֶה, פּוֹר פַאבוֹר.', he: 'אפשר בבקשה קפה?', note: 'הדרך המקומית להזמין' },
+            { id: 40, cat: 'daily', level: 3, catName: 'שיחה יומיומית', es: '¿Cuánto vale esto?', trans: 'קְוּאַנְטוֹ בָּאלֶה אֶסְטוֹ?', he: 'כמה זה עולה?' },
+            { id: 41, cat: 'daily', level: 3, catName: 'שיחה יומיומית', es: 'La cuenta, por favor.', trans: 'לָה קְוּאֶנְטָה, פּוֹר פַאבוֹר.', he: 'את החשבון, בבקשה.' },
+            { id: 42, cat: 'daily', level: 3, catName: 'שיחה יומיומית', es: 'No entiendo bien.', trans: 'נוֹ אֶנְטְיֶינְדוֹ בְּיֶין.', he: 'אני לא מבין טוב.' },
+            { id: 43, cat: 'daily', level: 3, catName: 'שיחה יומיומית', es: '¿Me puedes repetir eso?', trans: 'מֶה פּוּאֶדֶס רֶפֶּטִיר אֶסוֹ?', he: 'אתה יכול לחזור על זה?' },
+            { id: 44, cat: 'daily', level: 3, catName: 'שיחה יומיומית', es: 'Estoy un poco perdido.', trans: 'אֶסְטוֹי אוּן פּוֹקוֹ פֶּרְדִידוֹ.', he: 'אני קצת אבוד.' },
+            { id: 45, cat: 'daily', level: 3, catName: 'שיחה יומיומית', es: '¿Dónde queda...?', speakText: '¿Dónde queda?', trans: 'דוֹנְדֶה קֶדָה...?', he: 'איפה נמצא...?' },
+            { id: 46, cat: 'daily', level: 3, catName: 'שיחה יומיומית', es: '¡Tranquilo!', trans: 'טְרַאנְקִילוֹ!', he: 'תירגע! / הכל בסדר!' },
+            { id: 47, cat: 'daily', level: 3, catName: 'שיחה יומיומית', es: 'De una.', trans: 'דֶה אוּנָה.', he: 'בכיף / יאללה / סגור!', note: 'סלנג קולומביאני' },
+            { id: 48, cat: 'daily', level: 3, catName: 'שיחה יומיומית', es: 'Qué pena contigo.', trans: 'קֶה פֶּנָה קוֹנְטִיגוֹ.', he: 'סליחה שהטרחתי / איזו פדיחה.' },
+
+            // 4. היכרות ודייטים (Dating & Social Phrases)
+            { id: 49, cat: 'dating', level: 4, catName: 'היכרות ודייטים', es: 'Hola, ¿cómo estás?', trans: 'אוֹלָה, קוֹמוֹ אֶסְטַאס?', he: 'היי, מה שלומך?' },
+            { id: 50, cat: 'dating', level: 4, catName: 'היכרות ודייטים', es: 'Tienes una sonrisa muy bonita.', trans: 'טְיֶינֶס אוּנָה סוֹנְרִיסָה מוּי בּוֹנִיטָה.', he: 'יש לך חיוך מאוד יפה.' },
+            { id: 51, cat: 'dating', level: 4, catName: 'היכרות ודייטים', es: 'Perdón que te moleste.', trans: 'פֶּרְדוֹן קֶה טֶה מוֹלֶסְטֶה.', he: 'סליחה שאני מפריע לך.' },
+            { id: 52, cat: 'dating', level: 4, catName: 'היכרות ודייטים', es: '¿Eres de aquí?', trans: 'אֶרֶס דֶה אַקִי?', he: 'את מפה?' },
+            { id: 53, cat: 'dating', level: 4, catName: 'היכרות ודייטים', es: '¿Qué me recomiendas hacer por aquí?', trans: 'קֶה מֶה רֶקוֹמְיֶינְדַאס אַסֶר פּוֹר אַקִי?', he: 'מה את ממליצה לי לעשות באזור?' },
+            { id: 54, cat: 'dating', level: 4, catName: 'היכרות ודייטים', es: 'Tienes una vibra muy bonita.', trans: 'טְיֶינֶס אוּנָה בִּיבְרָה מוּי בּוֹנִיטָה.', he: 'יש לך וייב (אנרגיה) ממש טוב.' },
+            { id: 55, cat: 'dating', level: 4, catName: 'היכרות ודייטים', es: 'Me encanta tu estilo.', trans: 'מֶה אֶנְקַאנְטָה טוּ אֶסְטִילוֹ.', he: 'אני ממש אוהב את הסטייל שלך.' },
+            { id: 56, cat: 'dating', level: 4, catName: 'היכרות ודייטים', es: 'Qué ojos tan lindos tienes.', trans: 'קֶה אוֹחוֹס טַאן לִינְדוֹס טְיֶינֶס.', he: 'איזה עיניים יפות יש לך.' },
+            { id: 57, cat: 'dating', level: 4, catName: 'היכרות ודייטים', es: 'Hablas súper bonito.', trans: 'אַבְּלַאס סוּפֶּר בּוֹנִיטוֹ.', he: 'את מדברת ממש יפה.' },
+            { id: 58, cat: 'dating', level: 4, catName: 'היכרות ודייטים', es: '¿Quieres tomar algo?', trans: 'קְיֶירֶס טוֹמַאר אַלְגוֹ?', he: 'את רוצה לשתות משהו?' },
+            { id: 59, cat: 'dating', level: 4, catName: 'היכרות ודייטים', es: '¿Sabes bailar salsa?', trans: 'סַאבֶּס בַּאילַאר סַאלְסָה?', he: 'את יודעת לרקוד סלסה?' },
+            { id: 60, cat: 'dating', level: 4, catName: 'היכרות ודייטים', es: 'Me encantó hablar contigo.', trans: 'מֶה אֶנְקַאנְטוֹ אַבְּלַאר קוֹנְטִיגוֹ.', he: 'ממש נהניתי לדבר איתך.' },
+            { id: 61, cat: 'dating', level: 4, catName: 'היכרות ודייטים', es: '¿Tienes Instagram o WhatsApp?', trans: 'טְיֶינֶס אִינְסְטַגְרַאם אוֹ ווַאטְסַאפּ?', he: 'יש לך אינסטגרם או וואטסאפ?' },
+            { id: 62, cat: 'dating', level: 4, catName: 'היכרות ודייטים', es: '¿Te gustaría salir por un café otro día?', trans: 'טֶה גוּסְטַארִיַה סַאלִיר פּוֹר אוּן קַפֶה אוֹטְרוֹ דִיַה?', he: 'בא לך לצאת לקפה יום אחד?' }
+        ];
+
+        // Sentence Builder Exercises (with Hebrew transliteration on every tile!)
+        const builderSentences = [
+            {
+                catName: 'שיחה יומיומית',
+                he: 'מה קורה? (סלנג קולומביאני)',
+                fullEs: '¿Qué más, pues?',
+                tokens: [
+                    { es: '¿Qué', trans: 'קֶה' },
+                    { es: 'más,', trans: 'מַאס' },
+                    { es: 'pues?', trans: 'פּוּאֶס' }
+                ]
+            },
+            {
+                catName: 'שיחה יומיומית',
+                he: 'כמה זה עולה?',
+                fullEs: '¿Cuánto vale esto?',
+                tokens: [
+                    { es: '¿Cuánto', trans: 'קְוּאַנְטוֹ' },
+                    { es: 'vale', trans: 'בָּאלֶה' },
+                    { es: 'esto?', trans: 'אֶסְטוֹ' }
+                ]
+            },
+            {
+                catName: 'שיחה יומיומית',
+                he: 'את החשבון, בבקשה.',
+                fullEs: 'La cuenta, por favor.',
+                tokens: [
+                    { es: 'La', trans: 'לָה' },
+                    { es: 'cuenta,', trans: 'קְוּאֶנְטָה' },
+                    { es: 'por', trans: 'פּוֹר' },
+                    { es: 'favor.', trans: 'פַאבוֹר' }
+                ]
+            },
+            {
+                catName: 'שיחה יומיומית',
+                he: 'אני לא מבין טוב.',
+                fullEs: 'No entiendo bien.',
+                tokens: [
+                    { es: 'No', trans: 'נוֹ' },
+                    { es: 'entiendo', trans: 'אֶנְטְיֶינְדוֹ' },
+                    { es: 'bien.', trans: 'בְּיֶין' }
+                ]
+            },
+            {
+                catName: 'היכרות ודייטים',
+                he: 'את מפה?',
+                fullEs: '¿Eres de aquí?',
+                tokens: [
+                    { es: '¿Eres', trans: 'אֶרֶס' },
+                    { es: 'de', trans: 'דֶה' },
+                    { es: 'aquí?', trans: 'אַקִי' }
+                ]
+            },
+            {
+                catName: 'היכרות ודייטים',
+                he: 'את רוצה לשתות משהו?',
+                fullEs: '¿Quieres tomar algo?',
+                tokens: [
+                    { es: '¿Quieres', trans: 'קְיֶירֶס' },
+                    { es: 'tomar', trans: 'טוֹמַאר' },
+                    { es: 'algo?', trans: 'אַלְגוֹ' }
+                ]
+            },
+            {
+                catName: 'היכרות ודייטים',
+                he: 'את יודעת לרקוד סלסה?',
+                fullEs: '¿Sabes bailar salsa?',
+                tokens: [
+                    { es: '¿Sabes', trans: 'סַאבֶּס' },
+                    { es: 'bailar', trans: 'בַּאילַאר' },
+                    { es: 'salsa?', trans: 'סַאלְסָה' }
+                ]
+            },
+            {
+                catName: 'שיחה יומיומית',
+                he: 'אפשר בבקשה קפה?',
+                fullEs: 'Me regala un café, por favor.',
+                tokens: [
+                    { es: 'Me', trans: 'מֶה' },
+                    { es: 'regala', trans: 'רֶגַאלָה' },
+                    { es: 'un', trans: 'אוּן' },
+                    { es: 'café,', trans: 'קַפֶה' },
+                    { es: 'por', trans: 'פּוֹר' },
+                    { es: 'favor.', trans: 'פַאבוֹר' }
+                ]
+            },
+            {
+                catName: 'היכרות ודייטים',
+                he: 'אני ממש אוהב את הסטייל שלך.',
+                fullEs: 'Me encanta tu estilo.',
+                tokens: [
+                    { es: 'Me', trans: 'מֶה' },
+                    { es: 'encanta', trans: 'אֶנְקַאנְטָה' },
+                    { es: 'tu', trans: 'טוּ' },
+                    { es: 'estilo.', trans: 'אֶסְטִילוֹ' }
+                ]
+            },
+            {
+                catName: 'היכרות ודייטים',
+                he: 'ממש נהניתי לדבר איתך.',
+                fullEs: 'Me encantó hablar contigo.',
+                tokens: [
+                    { es: 'Me', trans: 'מֶה' },
+                    { es: 'encantó', trans: 'אֶנְקַאנְטוֹ' },
+                    { es: 'hablar', trans: 'אַבְּלַאר' },
+                    { es: 'contigo.', trans: 'קוֹנְטִיגוֹ' }
+                ]
+            },
+            {
+                catName: 'היכרות ודייטים',
+                he: 'יש לך חיוך מאוד יפה.',
+                fullEs: 'Tienes una sonrisa muy bonita.',
+                tokens: [
+                    { es: 'Tienes', trans: 'טְיֶינֶס' },
+                    { es: 'una', trans: 'אוּנָה' },
+                    { es: 'sonrisa', trans: 'סוֹנְרִיסָה' },
+                    { es: 'muy', trans: 'מוּי' },
+                    { es: 'bonita.', trans: 'בּוֹנִיטָה' }
+                ]
+            },
+            {
+                catName: 'היכרות ודייטים',
+                he: 'יש לך אינסטגרם או וואטסאפ?',
+                fullEs: '¿Tienes Instagram o WhatsApp?',
+                tokens: [
+                    { es: '¿Tienes', trans: 'טְיֶינֶס' },
+                    { es: 'Instagram', trans: 'אִינְסְטַגְרַאם' },
+                    { es: 'o', trans: 'אוֹ' },
+                    { es: 'WhatsApp?', trans: 'ווַאטְסַאפּ' }
+                ]
+            }
+        ];
+
+        const catStyles = {
+            questions: 'bg-purple-100 text-purple-700',
+            connectors: 'bg-amber-100 text-amber-700',
+            daily: 'bg-blue-100 text-blue-700',
+            dating: 'bg-rose-100 text-rose-700'
+        };
+
+        // ============================================================
+        // SHARED UTILS & WEB SPEECH API
+        // ============================================================
+        let selectedVoice = null;
+
+        function initVoices() {
+            const label = document.getElementById('activeVoiceLabel');
+            if (!('speechSynthesis' in window)) {
+                document.getElementById('speechWarning').classList.remove('hidden');
+                label.textContent = 'קול לא זמין';
+                return;
+            }
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices.length) return;
+
+            selectedVoice =
+                voices.find(v => v.lang.toLowerCase().replace('_','-') === 'es-co') ||
+                voices.find(v => v.lang.toLowerCase().replace('_','-') === 'es-mx') ||
+                voices.find(v => v.lang.toLowerCase().replace('_','-') === 'es-us') ||
+                voices.find(v => v.lang.toLowerCase().replace('_','-') === 'es-es') ||
+                voices.find(v => v.lang.toLowerCase().startsWith('es'));
+
+            label.textContent = selectedVoice ? selectedVoice.lang : 'es-CO';
+        }
+
+        if ('speechSynthesis' in window) {
+            initVoices();
+            window.speechSynthesis.onvoiceschanged = initVoices;
+        } else {
+            document.getElementById('speechWarning').classList.remove('hidden');
+        }
+
+        function speakText(text, rate = 1.0, cardId = null) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            document.querySelectorAll('.is-speaking').forEach(el => el.classList.remove('is-speaking'));
+
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = selectedVoice ? selectedVoice.lang : 'es-CO';
+            if (selectedVoice) utter.voice = selectedVoice;
+            utter.rate = rate;
+
+            const cardEl = cardId ? document.getElementById(cardId) : null;
+            utter.onstart = () => { if (cardEl) cardEl.classList.add('is-speaking'); };
+            utter.onend = () => { if (cardEl) cardEl.classList.remove('is-speaking'); };
+            utter.onerror = () => { if (cardEl) cardEl.classList.remove('is-speaking'); };
+
+            window.speechSynthesis.speak(utter);
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // ============================================================
+        // 5-TAB NAVIGATION
+        // ============================================================
+        function switchTab(tabName) {
+            // Stop any running audio
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+            activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
+
+            // Lazy initialize Sentence Builder or Memory Game on first visit
+            if (tabName === 'builder' && !builderInitialized) {
+                builderInitialized = true;
+                loadBuilderSentence();
+            }
+            if (tabName === 'memory' && !memoryInitialized) {
+                memoryInitialized = true;
+                initMemoryGame();
+            }
+        }
+
+        // ============================================================
+        // TAB 1: VOCABULARY & AUDIO
+        // ============================================================
+        let vocabCat = 'all';
+        let vocabQuery = '';
+        let hideTrans = false;
+
+        function updateVocabCounts() {
+            document.getElementById('cnt-all').textContent = vocabData.length;
+            document.getElementById('cnt-questions').textContent = vocabData.filter(i => i.cat === 'questions').length;
+            document.getElementById('cnt-connectors').textContent = vocabData.filter(i => i.cat === 'connectors').length;
+            document.getElementById('cnt-daily').textContent = vocabData.filter(i => i.cat === 'daily').length;
+            document.getElementById('cnt-dating').textContent = vocabData.filter(i => i.cat === 'dating').length;
+        }
+
+        function renderVocab() {
+            const q = vocabQuery.trim().toLowerCase();
+            const list = vocabData.filter(item => {
+                if (vocabCat !== 'all' && item.cat !== vocabCat) return false;
+                if (!q) return true;
+                return (
+                    item.he.toLowerCase().includes(q) ||
+                    item.trans.toLowerCase().includes(q) ||
+                    item.es.toLowerCase().includes(q) ||
+                    (item.note && item.note.toLowerCase().includes(q))
+                );
+            });
+
+            document.getElementById('vocabResultsCount').textContent = `מציג ${list.length} מילים ומשפטים`;
+            const grid = document.getElementById('vocabGrid');
+            const empty = document.getElementById('vocabEmpty');
+
+            if (!list.length) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            grid.innerHTML = list.map(item => {
+                const toSpeak = (item.speakText || item.es).replace(/'/g, "\\'");
+                const blurCls = hideTrans ? 'blurred-translation' : '';
+                return `
+                    <article id="vcard-${item.id}" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition-all flex flex-col gap-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg ${catStyles[item.cat]}">${item.catName}</span>
+                                ${item.note ? `<span class="text-xs text-slate-400">${item.note}</span>` : ''}
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="speakText('${toSpeak}', 0.7, 'vcard-${item.id}')" title="לאט (0.7x)"
+                                    class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 active:scale-95 text-xs font-bold transition">
+                                    🐢 <span class="hidden sm:inline">לאט</span>
+                                </button>
+                                <button onclick="speakText('${toSpeak}', 1.0, 'vcard-${item.id}')" title="קצב רגיל"
+                                    class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 active:scale-95 text-xs sm:text-sm font-bold transition">
+                                    🔊 <span class="hidden sm:inline">שמע</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Hebrew Transliteration (BIG for beginners) -->
+                        <div class="bg-blue-50/70 rounded-xl px-3.5 py-2 border border-blue-100 flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-blue-400 shrink-0">איך אומרים:</span>
+                            <span class="text-lg sm:text-xl font-extrabold text-blue-800 text-left">${item.trans}</span>
+                        </div>
+
+                        <!-- Spanish Text (Smaller) -->
+                        <div class="spanish-text text-left text-sm font-medium text-slate-400 px-1">${item.es}</div>
+
+                        <!-- Hebrew Meaning -->
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2"
+                             onclick="if(hideTrans) this.querySelector('.tr-val').classList.toggle('revealed')">
+                            <span class="text-xs font-semibold text-slate-400 shrink-0">פירוש:</span>
+                            <span class="tr-val text-base sm:text-lg font-bold text-slate-900 ${blurCls}">${item.he}</span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        document.querySelectorAll('.cat-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.cat-pill').forEach(b => {
+                    b.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+                    b.classList.add('bg-slate-100', 'text-slate-700');
+                });
+                btn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+                btn.classList.remove('bg-slate-100', 'text-slate-700');
+                vocabCat = btn.dataset.cat;
+                renderVocab();
+            });
+        });
+
+        document.getElementById('vocabSearch').addEventListener('input', e => {
+            vocabQuery = e.target.value;
+            document.getElementById('clearSearchBtn').classList.toggle('hidden', !vocabQuery);
+            renderVocab();
+        });
+
+        function clearVocabSearch() {
+            vocabQuery = '';
+            document.getElementById('vocabSearch').value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            renderVocab();
+        }
+
+        function toggleHideTranslations() {
+            hideTrans = !hideTrans;
+            const btn = document.getElementById('toggleHideBtn');
+            const icon = document.getElementById('eyeIcon');
+            const txt = document.getElementById('toggleHideText');
+            if (hideTrans) {
+                btn.classList.replace('bg-slate-100', 'bg-indigo-600');
+                btn.classList.replace('text-slate-700', 'text-white');
+                btn.classList.replace('border-slate-200', 'border-indigo-600');
+                icon.textContent = '🙈';
+                txt.textContent = 'הצג תרגום (מצב בחינה)';
+            } else {
+                btn.classList.replace('bg-indigo-600', 'bg-slate-100');
+                btn.classList.replace('text-white', 'text-slate-700');
+                btn.classList.replace('border-indigo-600', 'border-slate-200');
+                icon.textContent = '👁️';
+                txt.textContent = 'הסתר תרגום (בחינה עצמית)';
+            }
+            renderVocab();
+        }
+
+        updateVocabCounts();
+        renderVocab();
+
+        // ============================================================
+        // TAB 2: FLASHCARD QUIZ
+        // ============================================================
+        let quizMode = 'progressive', quizDeck = [], quizIdx = 0, quizScore = 0, quizStreak = 0, quizBest = 0, quizMistakes = [], quizLocked = false, quizAutoPlay = true, quizTimer = null;
+
+        document.getElementById('quizAutoPlayCheck').addEventListener('change', e => {
+            quizAutoPlay = e.target.checked;
+            updateQuizAutoPlayUI();
+        });
+
+        function toggleQuizAutoPlay() {
+            quizAutoPlay = !quizAutoPlay;
+            document.getElementById('quizAutoPlayCheck').checked = quizAutoPlay;
+            updateQuizAutoPlayUI();
+        }
+
+        function updateQuizAutoPlayUI() {
+            const btn = document.getElementById('quizAutoPlayBtn');
+            if (quizAutoPlay) {
+                btn.className = 'text-xs font-bold px-3 py-1 rounded-full border border-emerald-300 bg-emerald-50 text-emerald-700';
+                btn.textContent = '🔊 השמעה אוטומטית: פעיל';
+            } else {
+                btn.className = 'text-xs font-bold px-3 py-1 rounded-full border border-slate-200 bg-white text-slate-600';
+                btn.textContent = '🔇 השמעה אוטומטית: כבוי';
+            }
+        }
+
+        function selectQuizMode(mode) {
+            quizMode = mode;
+            document.querySelectorAll('.quiz-mode-btn').forEach(btn => {
+                if (btn.dataset.mode === mode) {
+                    btn.className = 'quiz-mode-btn p-3.5 rounded-2xl border-2 border-blue-600 bg-blue-50 text-blue-900 font-bold flex items-center gap-2.5 text-sm transition' + (mode === 'progressive' ? ' sm:col-span-2 justify-between p-4' : '');
+                } else {
+                    btn.className = 'quiz-mode-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-300 text-slate-800 font-bold flex items-center gap-2.5 text-sm transition' + (btn.dataset.mode === 'progressive' ? ' sm:col-span-2 justify-between p-4' : '');
+                }
+            });
+        }
+
+        function startQuiz(customDeck = null) {
+            clearTimeout(quizTimer);
+            if (customDeck) {
+                quizDeck = shuffle(customDeck);
+            } else if (quizMode === 'progressive') {
+                quizDeck = [
+                    ...shuffle(vocabData.filter(i => i.level === 1)).slice(0, 4),
+                    ...shuffle(vocabData.filter(i => i.level === 2)).slice(0, 4),
+                    ...shuffle(vocabData.filter(i => i.level === 3)).slice(0, 5),
+                    ...shuffle(vocabData.filter(i => i.level === 4)).slice(0, 5)
+                ];
+            } else {
+                quizDeck = shuffle(vocabData.filter(i => i.cat === quizMode));
+            }
+            quizIdx = 0; quizScore = 0; quizStreak = 0; quizBest = 0; quizMistakes = [];
+            document.getElementById('quizSetup').classList.add('hidden');
+            document.getElementById('quizSummary').classList.add('hidden');
+            document.getElementById('quizPlay').classList.remove('hidden');
+            updateQuizAutoPlayUI();
+            renderQuizQuestion();
+        }
+
+        function startQuizMistakes() {
+            if (quizMistakes.length) startQuiz(quizMistakes);
+        }
+
+        function exitQuiz() {
+            clearTimeout(quizTimer);
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.getElementById('quizPlay').classList.add('hidden');
+            document.getElementById('quizSummary').classList.add('hidden');
+            document.getElementById('quizSetup').classList.remove('hidden');
+        }
+
+        function speakCurrentQuiz(rate) {
+            const item = quizDeck[quizIdx];
+            if (item) speakText(item.speakText || item.es, rate, 'quizCard');
+        }
+
+        function renderQuizQuestion() {
+            if (quizIdx >= quizDeck.length) {
+                document.getElementById('quizPlay').classList.add('hidden');
+                document.getElementById('quizSummary').classList.remove('hidden');
+                const total = quizDeck.length;
+                const acc = Math.round((quizScore / total) * 100);
+                document.getElementById('quizSumScore').textContent = `${quizScore}/${total}`;
+                document.getElementById('quizSumAcc').textContent = `${acc}%`;
+                document.getElementById('quizSumStreak').textContent = quizBest;
+                const mBtn = document.getElementById('quizMistakesBtn');
+                if (quizMistakes.length) {
+                    document.getElementById('quizMistakesCnt').textContent = quizMistakes.length;
+                    mBtn.classList.remove('hidden');
+                } else {
+                    mBtn.classList.add('hidden');
+                }
+                return;
+            }
+            quizLocked = false;
+            const item = quizDeck[quizIdx];
+            document.getElementById('quizProgressText').textContent = `שאלה ${quizIdx + 1} מתוך ${quizDeck.length}`;
+            document.getElementById('quizScore').textContent = quizScore;
+            document.getElementById('quizStreak').textContent = quizStreak;
+            document.getElementById('quizProgressBar').style.width = `${Math.round((quizIdx / quizDeck.length) * 100)}%`;
+
+            const badge = document.getElementById('quizLevelBadge');
+            badge.textContent = item.catName;
+            badge.className = `text-xs font-bold px-3 py-1 rounded-full ${catStyles[item.cat]}`;
+
+            document.getElementById('quizTranslit').textContent = item.trans;
+            document.getElementById('quizSpanish').textContent = item.es;
+            document.getElementById('quizFeedback').classList.add('hidden');
+
+            const distractors = shuffle(vocabData.filter(i => i.level === item.level && i.id !== item.id)).slice(0, 3);
+            const opts = shuffle([item, ...distractors]);
+
+            document.getElementById('quizOptions').innerHTML = opts.map(o => `
+                <button onclick="answerQuiz(this, ${o.id === item.id})" data-correct="${o.id === item.id}"
+                    class="q-opt w-full text-right p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/40 font-bold text-slate-800 flex items-center justify-between transition active:scale-[0.99]">
+                    <span>${o.he}</span><span class="opt-ico text-lg"></span>
+                </button>
+            `).join('');
+
+            if (quizAutoPlay) setTimeout(() => speakCurrentQuiz(1.0), 220);
+        }
+
+        function answerQuiz(btn, correct) {
+            if (quizLocked) return;
+            quizLocked = true;
+            const item = quizDeck[quizIdx];
+            const fb = document.getElementById('quizFeedback');
+
+            document.querySelectorAll('.q-opt').forEach(b => {
+                b.disabled = true;
+                if (b.dataset.correct === 'true') {
+                    b.classList.replace('border-slate-200', 'border-emerald-500');
+                    b.classList.replace('bg-white', 'bg-emerald-50');
+                    b.querySelector('.opt-ico').textContent = '✅';
+                }
+            });
+
+            if (correct) {
+                quizScore++; quizStreak++;
+                if (quizStreak > quizBest) quizBest = quizStreak;
+                fb.className = 'rounded-2xl p-3.5 text-center font-bold bg-emerald-100 text-emerald-800';
+                fb.textContent = quizStreak >= 3 ? `🔥 מעולה! רצף של ${quizStreak}!` : '✅ נכון מאוד!';
+            } else {
+                quizStreak = 0;
+                quizMistakes.push(item);
+                btn.classList.replace('border-slate-200', 'border-rose-500');
+                btn.classList.replace('bg-white', 'bg-rose-50');
+                btn.querySelector('.opt-ico').textContent = '❌';
+                fb.className = 'rounded-2xl p-3.5 text-center font-bold bg-rose-100 text-rose-800';
+                fb.textContent = `❌ הפירוש הנכון: "${item.he}"`;
+            }
+            document.getElementById('quizScore').textContent = quizScore;
+            document.getElementById('quizStreak').textContent = quizStreak;
+            fb.classList.remove('hidden');
+
+            quizTimer = setTimeout(() => { quizIdx++; renderQuizQuestion(); }, correct ? 1250 : 1850);
+        }
+
+        // ============================================================
+        // TAB 3: SENTENCE BUILDER (Beginner Friendly)
+        // ============================================================
+        let builderInitialized = false, builderIdx = 0, builderSelected = [], builderPoolTokens = [];
+
+        function loadBuilderSentence() {
+            const s = builderSentences[builderIdx];
+            document.getElementById('builderProgress').textContent = `משפט ${builderIdx + 1} מתוך ${builderSentences.length}`;
+            document.getElementById('builderCatBadge').textContent = s.catName;
+            document.getElementById('builderTargetHe').textContent = s.he;
+
+            builderSelected = [];
+            builderPoolTokens = shuffle(s.tokens.map((t, i) => ({ ...t, uid: i })));
+
+            document.getElementById('builderFeedback').classList.add('hidden');
+            document.getElementById('builderCheckBtn').classList.remove('hidden');
+            document.getElementById('builderNextBtn').classList.add('hidden');
+            document.getElementById('builderAnswerZone').className = 'min-h-[84px] p-3 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 flex flex-wrap gap-2 items-center justify-start transition-colors';
+            renderBuilderZones();
+        }
+
+        function renderBuilderZones() {
+            const ansZone = document.getElementById('builderAnswerZone');
+            const poolZone = document.getElementById('builderPool');
+
+            if (!builderSelected.length) {
+                ansZone.innerHTML = `<span class="text-slate-400 text-sm mx-auto">לחץ על האריחים למטה כדי לבנות את המשפט</span>`;
+            } else {
+                ansZone.innerHTML = builderSelected.map((t, idx) => `
+                    <button onclick="removeBuilderToken(${idx})"
+                        class="px-3.5 py-2 rounded-xl bg-blue-600 text-white shadow-sm hover:bg-blue-700 active:scale-95 transition flex flex-col items-center leading-tight">
+                        <span class="text-base font-extrabold" dir="rtl">${t.trans}</span>
+                        <span class="spanish-text text-[11px] opacity-80">${t.es}</span>
+                    </button>
+                `).join('');
+            }
+
+            poolZone.innerHTML = builderPoolTokens.map((t, idx) => `
+                <button onclick="pickBuilderToken(${idx})"
+                    class="px-3.5 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50 shadow-sm active:scale-95 transition flex flex-col items-center leading-tight">
+                    <span class="text-base font-extrabold text-slate-800" dir="rtl">${t.trans}</span>
+                    <span class="spanish-text text-[11px] text-slate-400">${t.es}</span>
+                </button>
+            `).join('');
+        }
+
+        function pickBuilderToken(idx) {
+            const token = builderPoolTokens.splice(idx, 1)[0];
+            builderSelected.push(token);
+            speakText(token.es.replace(/[¿?¡!,.]/g, ''), 1.0);
+            renderBuilderZones();
+        }
+
+        function removeBuilderToken(idx) {
+            const token = builderSelected.splice(idx, 1)[0];
+            builderPoolTokens.push(token);
+            renderBuilderZones();
+        }
+
+        function resetCurrentBuilder() {
+            loadBuilderSentence();
+        }
+
+        function playBuilderFullSentence(rate) {
+            const s = builderSentences[builderIdx];
+            speakText(s.fullEs, rate);
+        }
+
+        function giveBuilderHint() {
+            const s = builderSentences[builderIdx];
+            const nextPos = builderSelected.length;
+            if (nextPos >= s.tokens.length) return;
+            const needed = s.tokens[nextPos];
+            const poolIdx = builderPoolTokens.findIndex(t => t.es === needed.es);
+            if (poolIdx !== -1) {
+                pickBuilderToken(poolIdx);
+            } else {
+                // If user placed a wrong tile earlier, reset and place hint
+                resetCurrentBuilder();
+                const freshIdx = builderPoolTokens.findIndex(t => t.es === s.tokens[0].es);
+                if (freshIdx !== -1) pickBuilderToken(freshIdx);
+            }
+        }
+
+        function checkBuilderAnswer() {
+            const s = builderSentences[builderIdx];
+            const fb = document.getElementById('builderFeedback');
+            const zone = document.getElementById('builderAnswerZone');
+            const userStr = builderSelected.map(t => t.es).join(' ');
+            const targetStr = s.tokens.map(t => t.es).join(' ');
+
+            if (userStr === targetStr) {
+                zone.className = 'min-h-[84px] p-3 rounded-2xl bg-emerald-50 border-2 border-emerald-400 flex flex-wrap gap-2 items-center justify-start transition-colors';
+                fb.className = 'rounded-2xl p-3.5 text-center font-bold bg-emerald-100 text-emerald-800';
+                fb.innerHTML = `✅ מצוין! הרכבת נכון! <span class="block text-xs font-normal mt-1 spanish-text">${s.fullEs}</span>`;
+                fb.classList.remove('hidden');
+                document.getElementById('builderCheckBtn').classList.add('hidden');
+                document.getElementById('builderNextBtn').classList.remove('hidden');
+                playBuilderFullSentence(1.0);
+            } else {
+                zone.className = 'min-h-[84px] p-3 rounded-2xl bg-rose-50 border-2 border-rose-400 flex flex-wrap gap-2 items-center justify-start transition-colors';
+                fb.className = 'rounded-2xl p-3.5 text-center font-bold bg-rose-100 text-rose-800';
+                fb.textContent = '❌ לא בדיוק בסדר הנכון. נסה לשנות את סדר האריחים או לחץ על "💡 רמז"!';
+                fb.classList.remove('hidden');
+            }
+        }
+
+        function nextBuilderSentence() {
+            builderIdx = (builderIdx + 1) % builderSentences.length;
+            loadBuilderSentence();
+        }
+
+        // ============================================================
+        // TAB 4: BLIND LISTENING QUIZ
+        // ============================================================
+        let listenDeck = [], listenIdx = 0, listenScore = 0, listenStreak = 0, listenLocked = false;
+
+        function startListening(cat) {
+            const pool = cat === 'all' ? vocabData : vocabData.filter(i => i.cat === cat);
+            listenDeck = shuffle(pool).slice(0, 10);
+            listenIdx = 0; listenScore = 0; listenStreak = 0;
+            document.getElementById('listenSetup').classList.add('hidden');
+            document.getElementById('listenPlay').classList.remove('hidden');
+            renderListeningQuestion();
+        }
+
+        function exitListening() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.getElementById('listenPlay').classList.add('hidden');
+            document.getElementById('listenSetup').classList.remove('hidden');
+        }
+
+        function playCurrentListening(rate) {
+            const item = listenDeck[listenIdx];
+            if (item) speakText(item.speakText || item.es, rate);
+        }
+
+        function renderListeningQuestion() {
+            if (listenIdx >= listenDeck.length) {
+                exitListening();
+                return;
+            }
+            listenLocked = false;
+            const item = listenDeck[listenIdx];
+            document.getElementById('listenProgress').textContent = `שאלה ${listenIdx + 1}/${listenDeck.length}`;
+            document.getElementById('listenScore').textContent = listenScore;
+            document.getElementById('listenStreak').textContent = listenStreak;
+            document.getElementById('listenReveal').classList.add('hidden');
+            document.getElementById('listenFeedback').classList.add('hidden');
+            document.getElementById('listenNextBtn').classList.add('hidden');
+
+            const distractors = shuffle(vocabData.filter(i => i.id !== item.id && i.level === item.level)).slice(0, 3);
+            const opts = shuffle([item, ...distractors]);
+
+            document.getElementById('listenOptions').innerHTML = opts.map(o => `
+                <button onclick="answerListening(this, ${o.id === item.id})" data-correct="${o.id === item.id}"
+                    class="l-opt w-full text-right p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 font-bold text-slate-800 flex items-center justify-between transition">
+                    <span>${o.he}</span><span class="opt-ico text-lg"></span>
+                </button>
+            `).join('');
+
+            // Automatically play audio on load!
+            setTimeout(() => playCurrentListening(1.0), 250);
+        }
+
+        function answerListening(btn, correct) {
+            if (listenLocked) return;
+            listenLocked = true;
+            const item = listenDeck[listenIdx];
+            const fb = document.getElementById('listenFeedback');
+
+            document.querySelectorAll('.l-opt').forEach(b => {
+                b.disabled = true;
+                if (b.dataset.correct === 'true') {
+                    b.classList.replace('border-slate-200', 'border-emerald-500');
+                    b.classList.replace('bg-white', 'bg-emerald-50');
+                    b.querySelector('.opt-ico').textContent = '✅';
+                }
+            });
+
+            if (correct) {
+                listenScore++; listenStreak++;
+                fb.className = 'rounded-2xl p-3.5 text-center font-bold bg-emerald-100 text-emerald-800';
+                fb.textContent = '🎧 שמיעה חדה! תשובה נכונה!';
+            } else {
+                listenStreak = 0;
+                btn.classList.replace('border-slate-200', 'border-rose-500');
+                btn.classList.replace('bg-white', 'bg-rose-50');
+                btn.querySelector('.opt-ico').textContent = '❌';
+                fb.className = 'rounded-2xl p-3.5 text-center font-bold bg-rose-100 text-rose-800';
+                fb.textContent = `❌ לא בדיוק. התשובה הנכונה: "${item.he}"`;
+            }
+
+            // Reveal Spanish + Hebrew transliteration
+            document.getElementById('listenRevealTrans').textContent = item.trans;
+            document.getElementById('listenRevealEs').textContent = item.es;
+            document.getElementById('listenReveal').classList.remove('hidden');
+
+            document.getElementById('listenScore').textContent = listenScore;
+            document.getElementById('listenStreak').textContent = listenStreak;
+            fb.classList.remove('hidden');
+            document.getElementById('listenNextBtn').classList.remove('hidden');
+        }
+
+        function nextListeningQuestion() {
+            listenIdx++;
+            renderListeningQuestion();
+        }
+
+        // ============================================================
+        // TAB 5: MEMORY MATCHING GAME
+        // ============================================================
+        let memoryInitialized = false, memCards = [], memFlipped = [], memMoves = 0, memMatched = 0, memLock = false, memSec = 0, memTimerInt = null;
+
+        function initMemoryGame() {
+            clearInterval(memTimerInt);
+            memSec = 0; memMoves = 0; memMatched = 0; memFlipped = []; memLock = false;
+            document.getElementById('memMoves').textContent = '0';
+            document.getElementById('memPairs').textContent = '0';
+            document.getElementById('memTimer').textContent = '00:00';
+            document.getElementById('memWinBanner').classList.add('hidden');
+
+            const cat = document.getElementById('memCatSelect').value;
+            const pool = cat === 'mixed' ? vocabData : vocabData.filter(i => i.cat === cat);
+            const chosen = shuffle(pool).slice(0, 6);
+
+            // Create 2 cards per item: Card A (Hebrew transliteration + audio), Card B (Hebrew meaning)
+            memCards = [];
+            chosen.forEach(item => {
+                memCards.push({ pairId: item.id, type: 'audio', text: item.trans, es: item.speakText || item.es });
+                memCards.push({ pairId: item.id, type: 'meaning', text: item.he, es: null });
+            });
+            memCards = shuffle(memCards);
+
+            const grid = document.getElementById('memoryGrid');
+            grid.innerHTML = memCards.map((c, idx) => `
+                <div class="memory-card h-28 sm:h-32 cursor-pointer" style="perspective: 1000px;" data-idx="${idx}" onclick="flipMemoryCard(${idx})">
+                    <div class="memory-card-inner relative w-full h-full">
+                        <!-- Face Down -->
+                        <div class="memory-face absolute inset-0 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 border-2 border-blue-500 shadow-sm flex items-center justify-center text-white text-3xl font-extrabold hover:from-blue-500 hover:to-indigo-600 transition">
+                            🇨🇴
+                        </div>
+                        <!-- Face Up -->
+                        <div class="memory-face memory-back absolute inset-0 rounded-2xl bg-white border-2 ${c.type === 'audio' ? 'border-blue-300 bg-blue-50/40' : 'border-amber-300 bg-amber-50/40'} shadow-sm p-2.5 flex flex-col items-center justify-center text-center">
+                            ${c.type === 'audio'
+                                ? `<span class="text-lg mb-1">🔊</span><span class="text-sm sm:text-base font-extrabold text-blue-800 leading-tight">${c.text}</span>`
+                                : `<span class="text-xs font-bold text-amber-600 mb-1">פירוש</span><span class="text-xs sm:text-sm font-bold text-slate-900 leading-tight">${c.text}</span>`
+                            }
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            memTimerInt = setInterval(() => {
+                memSec++;
+                const m = String(Math.floor(memSec / 60)).padStart(2, '0');
+                const s = String(memSec % 60).padStart(2, '0');
+                document.getElementById('memTimer').textContent = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function flipMemoryCard(idx) {
+            if (memLock) return;
+            const cardEl = document.querySelector(`.memory-card[data-idx="${idx}"]`);
+            if (!cardEl || cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+
+            const cardData = memCards[idx];
+            cardEl.classList.add('flipped');
+            if (cardData.type === 'audio') {
+                speakText(cardData.es, 1.0);
+            }
+
+            memFlipped.push({ idx, el: cardEl, data: cardData });
+            if (memFlipped.length === 2) {
+                memMoves++;
+                document.getElementById('memMoves').textContent = memMoves;
+                const [a, b] = memFlipped;
+
+                if (a.data.pairId === b.data.pairId && a.data.type !== b.data.type) {
+                    a.el.classList.add('matched');
+                    b.el.classList.add('matched');
+                    memMatched++;
+                    document.getElementById('memPairs').textContent = memMatched;
+                    memFlipped = [];
+
+                    if (memMatched === 6) {
+                        clearInterval(memTimerInt);
+                        const t = document.getElementById('memTimer').textContent;
+                        document.getElementById('memWinStats').textContent = `סיימת ב-${memMoves} מהלכים ובזמן של ${t}!`;
+                        document.getElementById('memWinBanner').classList.remove('hidden');
+                    }
+                } else {
+                    memLock = true;
+                    setTimeout(() => {
+                        a.el.classList.remove('flipped');
+                        b.el.classList.remove('flipped');
+                        memFlipped = [];
+                        memLock = false;
+                    }, 950);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
